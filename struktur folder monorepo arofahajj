@@ -1,0 +1,53 @@
+arofahajj/
+├─ apps/                                  # Semua “aplikasi” per domain/situs
+│  ├─ web-arofahajj.com/                  # Website utama (Next/Nuxt)
+│  │  ├─ components/  ├─ pages/  ├─ layouts/  ├─ plugins/  └─ static/
+│  ├─ web-sertifikasi.arofahajj.com/      # Landing & publik verify utk sertifikasi (Next/Nuxt)
+│  │  ├─ components/  ├─ pages/  ├─ layouts/  ├─ plugins/  └─ static/
+│  ├─ web-muhdin.id/                      # Situs MUHDIN (Next/Nuxt)
+│  ├─ web-arofahajj.id/                   # Marketplace web (Next/Nuxt)
+│  ├─ api-certify/                        # Laravel API + Filament (modul sertifikasi)
+│  │  ├─ app/  ├─ bootstrap/  ├─ config/  ├─ database/  ├─ routes/  ├─ public/
+│  │  ├─ resources/views/                 # <-- Materio (Blade) jadi shell admin custom
+│  │  └─ modules/
+│  │     ├─ application/                  # Wizard pengajuan
+│  │     ├─ audit/                        # Jadwal + hasil audit
+│  │     ├─ payment/                      # Midtrans webhook
+│  │     ├─ certificate/                  # PDF + QR generator
+│  │     └─ verify/                       # API verifikasi publik
+│  ├─ api-marketplace/                    # (Laravel / NestJS) API marketplace (future/opsional)
+│  ├─ api-muhdin/                         # (Laravel / NestJS) API MUHDIN (future/opsional)
+│  └─ mobile/                             # Flutter app (jamaah & agen)
+│     ├─ lib/  ├─ assets/  ├─ android/  └─ ios/
+│
+├─ packages/                              # Reusable libs
+│  ├─ ui-kit/                             # Tailwind + komponen shared (Vue/React)
+│  ├─ sdk/                                # TypeScript SDK (client API)
+│  └─ proto/                              # .proto (future)
+│
+├─ infra/                                 # Infrastruktur & deploy
+│  ├─ docker/
+│  │  ├─ compose/                         # file docker-compose.*.yml per-environment
+│  │  └─ images/                          # Dockerfile kustom
+│  ├─ nginx/   ├─ caddy/   └─ ci/         # Nginx/Caddy vhost & workflow CI helper
+│
+├─ scripts/                               # Otomasi
+│  ├─ migrate.ps1  ├─ seed.ps1  └─ deploy.ps1
+│
+├─ docs/                                  # Dokumentasi
+│  ├─ Runbook-Arofahajj-Ops.md
+│  ├─ API-Contracts.md
+│  ├─ DevPlaybook.md
+│  └─ Security-Policy.md
+│
+├─ tests/                                 # Pengujian level monorepo (e2e/integration)
+│  ├─ unit/  └─ integration/
+│
+├─ .github/workflows/
+│  ├─ build.yml  ├─ deploy.yml  └─ test.yml
+├─ .editorconfig
+├─ .gitignore
+├─ package.json                           # (Workspaces utk apps/* & packages/* bila pakai npm/pnpm)
+├─ composer.json                          # (Root composer utk shared PHP rules bila perlu)
+├─ docker-compose.yml                     # (default dev)
+└─ README.md

@@ -1,0 +1,36 @@
+{
+  "name": "arofahajj-certify",
+  "version": "1.0.0",
+  "description": "Portal Sertifikasi Digital Haji & Umrah",
+  "private": true,
+  "workspaces": [
+    "apps/frontend",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd apps/certify && php artisan serve",
+    "dev:frontend": "cd apps/frontend && npm run dev",
+    "build": "npm run build:frontend && npm run build:backend",
+    "build:frontend": "cd apps/frontend && npm run build",
+    "build:backend": "cd apps/certify && composer install --no-dev --optimize-autoloader",
+    "test": "npm run test:backend && npm run test:frontend",
+    "test:backend": "cd apps/certify && php artisan test",
+    "test:frontend": "cd apps/frontend && npm run test",
+    "lint": "npm run lint:backend && npm run lint:frontend",
+    "lint:backend": "cd apps/certify && composer run lint",
+    "lint:frontend": "cd apps/frontend && npm run lint",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:build": "docker-compose build",
+    "docker:logs": "docker-compose logs -f"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  }
+}

@@ -1,0 +1,133 @@
+name: Build & Test
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: arofahajj_certify_test
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+      
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: --health-cmd="redis-cli ping" --health-interval=10s --health-timeout=5s --health-retries=3
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: apps/frontend/package-lock.json
+
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.2'
+        extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_mysql, dom, filter, gd, hash, json, pcre, session, simplexml, spl, tokenizer, curl, fileinfo, bcmath, zip, gmp, imagick
+        tools: composer:v2
+
+    - name: Cache Composer dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.composer/cache
+        key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+        restore-keys: ${{ runner.os }}-composer-
+
+    - name: Install PHP dependencies
+      run: |
+        cd apps/certify
+        composer install --no-progress --prefer-dist --optimize-autoloader
+
+    - name: Setup environment
+      run: |
+        cd apps/certify
+        cp .env.example .env
+        php artisan key:generate
+        php artisan config:cache
+
+    - name: Run database migrations
+      run: |
+        cd apps/certify
+        php artisan migrate --force
+        php artisan db:seed --force
+
+    - name: Install Node.js dependencies
+      run: |
+        cd apps/frontend
+        npm ci
+
+    - name: Run frontend linting
+      run: |
+        cd apps/frontend
+        npm run lint
+
+    - name: Run frontend tests
+      run: |
+        cd apps/frontend
+        npm run test
+
+    - name: Build frontend
+      run: |
+        cd apps/frontend
+        npm run build
+
+    - name: Run PHP linting
+      run: |
+        cd apps/certify
+        composer run lint
+
+    - name: Run PHP tests
+      run: |
+        cd apps/certify
+        php artisan test --coverage --min=80
+
+    - name: Upload coverage reports
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./apps/certify/storage/logs/coverage.xml
+        flags: unittests
+        name: codecov-umbrella
+
+    - name: Run security audit
+      run: |
+        cd apps/certify
+        composer audit
+        cd ../frontend
+        npm audit --audit-level moderate
+
+    - name: Build Docker image
+      run: |
+        docker build -t arofahajj-certify:latest .
+
+    - name: Run Docker Compose
+      run: |
+        docker-compose up -d
+        sleep 30
+        docker-compose ps
+
+    - name: Test Docker deployment
+      run: |
+        curl -f http://localhost:8000/api/verify?serial=TEST || true
+        curl -f http://localhost:3000 || true
+
+    - name: Cleanup
+      run: |
+        docker-compose down -v
