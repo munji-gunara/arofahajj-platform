@@ -1,49 +1,92 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
-/.pnp
+# ========== Dependencies / Package Managers ==========
+node_modules/
+.pnpm-store/
+.pnp/
 .pnp.*
+# Yarn Berry
 .yarn/*
 !.yarn/patches
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
+# ========== Build / Output (Next.js & others) ==========
+.next/
+out/
+dist/
+coverage/
+.cache/
+.vercel/
+.turbo/
+.parcel-cache/
 
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
+# ========== Logs & Runtime ==========
+logs/
+*.log
+*.log.*
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.pnpm-debug.log*
+pnpm-debug.log*
+server.log
+dev.log
+# keep the logs directory structure if needed
+!logs/.gitkeep
+# if kamu zip log harian, block juga:
+logs/*.zip
 
-# env files (can opt-in for committing if needed)
-.env*
+# ========== Env & Secrets ==========
+# Safe pattern: ignore env real, allow example
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*
+!.env.example
 
-# vercel
-.vercel
+# ========== OS / Editor junk ==========
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+.eslintcache
+.stylelintcache
 
-# typescript
+# ========== TypeScript / Next ==========
 *.tsbuildinfo
 next-env.d.ts
+
+# ========== Prisma ==========
+# (keep migrations/, ignore local SQLite or dev DB files if any)
+prisma/*.sqlite
+prisma/*-journal
+prisma/dev.db
+
+# ========== Archives / Dumps (optional; uncomment if needed) ==========
+# *.zip
+# *.tar
+# *.tar.gz
+# *.tgz
+
+# ========== Misc your project ==========
 local-*
 .claude
 .z-ai-config
-dev.log
-test
 prompt
 
-server.log
+# ========== Jebakan umum di repo ini ==========
+# Folder/berkas “nyasar” yang berasal dari path Windows (pernah ke-commit).
+# Hanya berlaku di root agar tidak agresif ke subfolder lain.
+# Hapus dari index pakai: git rm -r --cached --ignore-unmatch "C_*"
+/C_*

@@ -3,14 +3,24 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "nodemon --exec \"npx tsx server.ts\" --watch server.ts --watch src --ext ts,tsx,js,jsx 2>&1 | tee dev.log",
+    "dev": "powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File ./scripts/run-with-logs.ps1 -Mode dev -Command \"nodemon --exec npx tsx server.ts --watch server.ts --watch src --ext ts,tsx,js,jsx\" -RetentionDays 14",
     "build": "next build",
-    "start": "NODE_ENV=production tsx server.ts 2>&1 | tee server.log",
+    "start": "powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File ./scripts/run-with-logs.ps1 -Mode server -Command \"cross-env NODE_ENV=production tsx server.ts\" -RetentionDays 14",
     "lint": "next lint",
+
     "db:push": "prisma db push",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "db:reset": "prisma migrate reset"
+    "db:reset": "prisma migrate reset",
+    "db:seed": "tsx prisma/seed.ts",
+
+    "tail:dev": "powershell -NoLogo -NoProfile -Command \"$p='logs'; if(!(Test-Path $p)){New-Item -ItemType Directory -Path $p | Out-Null}; while($true){$f=Get-ChildItem $p -Filter 'dev-*.log' | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if($f){Get-Content $f.FullName -Tail 200 -Wait} else {Start-Sleep -Seconds 2}}\"",
+    "tail:server": "powershell -NoLogo -NoProfile -Command \"$p='logs'; if(!(Test-Path $p)){New-Item -ItemType Directory -Path $p | Out-Null}; while($true){$f=Get-ChildItem $p -Filter 'server-*.log' | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if($f){Get-Content $f.FullName -Tail 200 -Wait} else {Start-Sleep -Seconds 2}}\"",
+
+    "postinstall": "prisma generate"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -18,7 +28,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@hookform/resolvers": "^5.1.1",
     "@mdxeditor/editor": "^3.39.1",
-    "@prisma/client": "^6.11.1",
+    "@prisma/client": "^6.17.1",
     "@radix-ui/react-accordion": "^1.2.11",
     "@radix-ui/react-alert-dialog": "^1.1.14",
     "@radix-ui/react-aspect-ratio": "^1.1.7",
@@ -53,6 +63,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
+    "cross-env": "^7.0.3",
     "date-fns": "^4.1.0",
     "embla-carousel-react": "^8.6.0",
     "framer-motion": "^12.23.2",
@@ -62,7 +73,7 @@
     "next-auth": "^4.24.11",
     "next-intl": "^4.3.4",
     "next-themes": "^0.4.6",
-    "prisma": "^6.11.1",
+    "prisma": "^6.17.1",
     "react": "^19.0.0",
     "react-day-picker": "^9.8.0",
     "react-dom": "^19.0.0",
